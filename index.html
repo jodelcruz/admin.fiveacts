@@ -3686,8 +3686,11 @@
           <span>Quick Links</span>
           <button type="button" class="nav-drawer-close" onclick="closeMobileNav()" aria-label="Close menu">&times;</button>
         </div>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLScJWD5_UZOJ3ZYFyA283_aDh-XkqvG_Dih71Tea2cYQMCNF2g/viewform" target="_blank" rel="noopener">
+        <a href="pto-request.html" id="ptoNavLink">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>PTO Request
+        </a>
+        <a href="pto-approvals.html" id="ptoApprovalsNavLink" style="display:none;">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><polyline points="8.5 15 11 17.5 15.5 13"/></svg></span>PTO Approvals
         </a>
         <a href="#" id="handbookNavLink" onclick="event.preventDefault(); openEmployeeHandbook();">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5"/><line x1="8.5" y1="12.5" x2="15.5" y2="12.5"/><line x1="8.5" y1="16" x2="15.5" y2="16"/></svg></span>Employee Handbook
@@ -4492,6 +4495,17 @@
   }
 
   /* ---------- Google sign-in ---------- */
+  // Shows the "PTO Approvals" nav link only to the PTO approver
+  // (set in the pto_config table). The approvals page checks again itself.
+  async function refreshPtoApprovalsLink() {
+    const link = document.getElementById('ptoApprovalsNavLink');
+    if (!link) return;
+    try {
+      const { data } = await sb.rpc('is_pto_approver');
+      link.style.display = data === true ? 'flex' : 'none';
+    } catch (e) { link.style.display = 'none'; }
+  }
+
   async function signInWithGoogle() {
     const btn = document.getElementById('googleSignInBtn');
     if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Opening Google\u2026'; }
@@ -4878,6 +4892,7 @@
 
     const adminLink = document.getElementById('adminNavLink');
     if (adminLink) adminLink.style.display = currentIsAdmin ? 'flex' : 'none';
+    refreshPtoApprovalsLink();
 
     showCachedAttendanceIfAny();
     loadAttendance();
@@ -4952,6 +4967,8 @@
     currentAdminToken = null;
     const adminLink = document.getElementById('adminNavLink');
     if (adminLink) adminLink.style.display = 'none';
+    const ptoApprovalsLink = document.getElementById('ptoApprovalsNavLink');
+    if (ptoApprovalsLink) ptoApprovalsLink.style.display = 'none';
     const card = document.getElementById('myStatusCard');
     if (card) {
       card.className = 'my-status-card';
