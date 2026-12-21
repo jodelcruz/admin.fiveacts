@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTO Request Form · Five Acts Staff Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --green-900:#06661f; --green-800:#0a7d2c; --green-600:#1f9a45; --banner:#5bbd7f;
+    --ink:#16241a; --muted:#5b6b60; --line:#1d2a21; --soft:#e6efe8; --err:#c62828;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink);
+       background:linear-gradient(180deg,#078a1e 0%,#3ea457 30%,#8fd193 70%,#c4ebc1 100%) fixed}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+  .logo{display:block;height:auto;width:236px;max-width:70%;margin:4px auto 26px}
+  .card{background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow:hidden}
+  .card-body{padding:30px 30px 8px}
+  .banner{background:var(--banner);color:#fff;border-radius:8px;padding:12px 12px 14px;margin-bottom:40px;
+          box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .banner h1{margin:0 0 4px;font-size:15px;font-weight:700}
+  .banner p{margin:0;font-size:12.5px;opacity:.97}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:0 13px}
+  .field{margin-bottom:18px;min-width:0}
+  .full{grid-column:1/-1}
+  label.lbl,.lbl{display:block;font-weight:600;font-size:13.5px;margin-bottom:10px}
+  .req{color:var(--err)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  input[type=text],input[type=email],input[type=date],input[type=number],textarea{
+    width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:18px;padding:7px 12px;height:32px;outline:none}
+  textarea{border-radius:16px;height:80px;resize:vertical;padding:10px 12px}
+  input:focus,textarea:focus{border-color:var(--green-800);box-shadow:0 0 0 3px rgba(10,125,44,.15)}
+  input[readonly]{background:#f3f7f4;color:var(--muted)}
+  .hint{font-size:10.5px;margin-top:5px;color:#222}
+  .err-msg{font-size:11.5px;color:var(--err);margin-top:5px;display:none}
+  .field.invalid input,.field.invalid textarea{border-color:var(--err)}
+  .field.invalid .err-msg{display:block}
+  .radios{display:flex;flex-direction:column;gap:10px;padding-top:2px}
+  .radio{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
+  .radio input{appearance:none;width:18px;height:18px;border:2px solid #555;border-radius:50%;margin:0;flex:none;cursor:pointer;display:grid;place-content:center}
+  .radio input:checked{border-color:var(--green-800)}
+  .radio input:checked::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--green-800)}
+  .radio input:focus-visible{box-shadow:0 0 0 3px rgba(10,125,44,.2)}
+  .counter{font-size:10.5px;color:var(--muted);text-align:right;margin-top:4px}
+  .footer{border-top:1px solid #c9d6dc;padding:24px 16px 28px;text-align:center}
+  .btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:4px;cursor:pointer;color:#fff;
+       background:linear-gradient(180deg,var(--green-600),var(--green-900));padding:9px 24px;min-width:144px;
+       box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .btn:disabled{opacity:.6;cursor:progress}
+  .btn.secondary{background:#fff;color:var(--green-800);border:1px solid var(--green-800);box-shadow:none}
+  .alert{margin:0 13px 18px;padding:10px 12px;border-radius:8px;font-size:13px;display:none}
+  .alert.show{display:block}
+  .alert.error{background:#fdecec;color:#8a1c1c;border:1px solid #f3c4c4}
+  .alert.warn{background:#fff7e0;color:#7a5a00;border:1px solid #f0dc9a}
+  .center{text-align:center;padding:36px 24px}
+  .done-icon{width:56px;height:56px;border-radius:50%;background:#e3f4e8;color:var(--green-800);display:grid;place-items:center;
+             font-size:30px;margin:0 auto 14px}
+  .center h2{margin:0 0 6px;font-size:20px}
+  .center p{margin:0 0 6px;color:var(--muted);font-size:14px}
+  .ref{display:inline-block;margin:8px 0 18px;font-weight:700;background:#f1f8f3;border:1px dashed #9fcfae;border-radius:6px;padding:6px 12px;color:var(--green-900)}
+  .history{margin-top:22px}
+  .history h3{color:#14361f;font-size:15px;margin:0 0 10px}
+  .item{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.08);
+        display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .item .t{font-weight:600;font-size:14px}
+  .item .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .item .note{font-size:12.5px;margin-top:6px;white-space:pre-wrap}
+  .chip{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chip.pending{background:#fff3cd;color:#7a5a00}
+  .chip.approved{background:#dff3e5;color:#0a5d22}
+  .chip.rejected{background:#fde2e2;color:#8a1c1c}
+  .chip.cancelled{background:#eceff1;color:#546e7a}
+  .linkbtn{background:none;border:0;color:var(--err);font:inherit;font-size:12px;cursor:pointer;padding:0;margin-top:8px;text-decoration:underline}
+  .empty{color:#1d4d2a;font-size:13px;opacity:.85}
+  .signin{padding:40px 24px;text-align:center}
+  .signin p{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #c7d0ca;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+  [hidden]{display:none!important}
+  @media (max-width:560px){
+    .card-body{padding:22px 16px 4px}
+    .grid,.pair{grid-template-columns:1fr}
+    .grid{padding:0}
+    .alert{margin:0 0 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkMAAAB4CAMAAADGxQbuAAAAwFBMVEVluofL0c6Xz63w9PK2trbS39hHqm96enqio6O1/bU4rme62MZfYWCtrq642car+Pg6Qj0A/wB//38ZIRsAfwAAf39/v7+o17s/Pz8/QEBAQD9VqlV////S1tQA//9APz9UwH9/0aD//6r6+/sxrGMAAAAAAAAop1uHiIj///+KyqQ7PDtCQkJ5w5eY1LBbwIMXFxfZ6+AnJyfo6enX2Nioqam1trVMs3W13MVXV1eVlpZlZWX+/v52d3fO59j8/f3kkG6DAAAAQHRSTlP++/VYA5v/AtoD/ub9p6UD/gEC/gICBLIE//8DAiAB////A//+/gD9/gX+//74/v/+rf7///3+/v7+/P4u/f9imE8hhwAAFt1JREFUeF7tXYmWokrSVpFau7buu/yz/VuZiSniZRC0Uby+/1vNSRaBjMgNrJop8TszfbuVrSo/Yo/IET0HGLs9x2X+8/ArQ5+JTfnPyzLXfUp286EheXJdRult9bsZ9V83Nv0lvwhzMsdx/nkGuK4rv4r7z9OX5V8UB3eH6zqOw39L9+A3xKb5T+vu9ssoJANE6KdzN6O0JFFfDrH7v/Ff6NF9nExWQRAEf3wWRvmNij8/BEGwmrgOpfR7i0WMcQI9zdMoZ08U+UND/oP7B5dR/jLRvhziTGTO8yrYPjzMvIvDbBtMHFa9b4W05T/w3Z7Ln2g5T+L1+n1oWI93y5CQaMdfsJ4c4jKdZc+LYOt5s8uE5z0Ez1n5vnFMKTveLTmB9pvhsafGeE8I2TtsynrJofyNnFwwgQp428mJRIzS7C4lhCyTIRMox9gnZO/Sf/TgEPstZ9DDpUqgGt7sZ/byUggh6nAttnwcmvrCsE4JSR1629ke4m/k4xAYlEui51zo3tLsySfE31wZVCAlZJ5R1tEvm1LmLAYgg0p1FjiUK373EJJwfmVQhbVPwjt2241Dv9Ls9z8uX4tV8LaPbErZU0qIP75SqGFZh2R/7KTL2C90QEIo12aLjGZ3PiGHK4Na2JPwqYsue6HUDYYjhHIOBf9gSUTC3ZVCbYxDcsjsdRmj7HlgFJp52/FdRKKrMQ2wJEvHmkOMZo/bYUkhjk1EoqspBHEg0ZMth+6HSaHZK4niqyKD2BGyseQQ+579HIxL38SP8CqFMCSEJHYcYpQNUZHNZt6P5CqFzsOhe+YO0BaazR4ebq4UQmGty34bnFNf4WbwKVYJ5pY29ZQ6Q3Pqq2TH5CqGcKRk6VrYQ7f3bHKZVUI6eFdNJsE6sosxTukwjSGe6riKIRwJIXcWuY7harLZzdWvV6gy85wrexuqJruKISnGhMyZuRyaUnc0vBRHju1Vk6nE0NTUpr6n2WqgFLo6ZTLwIDUzlkNsyp63OvflMuGNrmIIxzri9dRTU3vonh6HKoZmf145hOPAK2Gnpn0d7I09PlymmNHh6tfL8EjIIe+aMrOHpvSoiVDbtrhWAWARedUg+qkS2BkdH6mNjwkvruPxZpMkyWY8/oyKEn67JLm7S5LNZhyfK22zJEuX8tkVRhxibzqD2tsu1Ji0vx6VKzUSz+JGF/gw/1SJALlO4zL53SfFMwhPUgO9ibdqvYZ84Vuwp8C4Peoh8tM50jELbmQE5GnWm3nqNydLhP7ysBv3J9Kchxf58AEzDt1rI9S2En9SCCLvpygoJ97MC4D0/Kl2CZEztp7tI71joQuv7ddvwJCP1M5Y2hx8bE5IlO6E5UcP00Ks914n5WQJAHhHS8R5S0c+tMFEDjGalWsuhe2ClQY65FCuMqEVq644gZf56Vk/Es6hdrKVt0kLsAhhrxPeqC9BuG9d6RwcWs+VVwnTPg3fKYncfIiOGYem7HedMjkrh5CLKZ1CQVhwBOfhkHDlGJk2ZN4tlOh4kTZYpDsWR0sO7YrhNipEu646LSlaXE05ZJIoOyuHkMDwnyprCN6cH277SJgcEsTQHFmP0HAVxgoZVCE8nC7Wm0MxIjMR+N3qM9c+WfLQkCGHbm+ZTpPZL5hal82AmYQqmhOA7lt49o+E3EIQQ2v0xTbrOduZDUw79fL35dDmh04GVTAXpA0cSPh0mqijt4fuqatvi7Z96dUcQkLDCqsaOZqbT7aPhHGobQ0l6LL4BsYoH5FhiLKdvyeH8EdF0WV+AO+RdsznMd6+Mf5Wa2C7YBo5hFnVcnseFBnmhLN9JMgh0c6SaCN952Jsw4h9zkmbM2pUMtGCQqF9dIIP/PDderCXVg4x+mxQhm+7YBoOIZeTEhmJAuZeuu0jIRxqx4bGEkmide9jvXHbRH69XhwamynOHAVl7XDHSz5OYkjLIUYdvTVkv2A6DsFyC6lVjVvU9o8EOCQ+BJ8eh0Lj3ltSqFjWXhyyOdkiNlGhyLXmU71MbGpmWENt+9LrdNkMThqTVi+hFvU5ONSugMUc+wJqq3Rts6IF5v04hLmPMiztJFCOPNfaGEiu0WUvhq0c5+aQeaxaYlGfgUNCBexOug6R0r03N6dPCNdWokSwh9YWmox0cO3Hea7VmEPsV12irMqdWlata+UQUsKMW9XQoq7yKJaPJAo68XyFOFG5NjZCocKhlxySkx3CxKkUkeday9CQgS7TJ8o+ikNI8SBul8G2nVLp9eWQwGKVq+PLBZGNeVuBU9JeAZZKED81XO75jhCHtBhQfsKdvSrb8VxrbVDrch2MZoZNiYhhy4fmyzAp8/aSfFk+NQr8dKhVDblWHQYfaT1RPVPQdj/FCytVkty9l3AhXB7mu2Q3P/Bh4QJyBz2NRMADwSERPxVxH6NGRjfezNPTpdRaGEUckf0pQq2XQ4wZF8DCBVupy3cK+SXn0GwGHQbUqgYWdcV6hNYmjyQJfqvlidS9x/XKsrmmSZudYWmhrAVAQRiO4UHv74jyTMUQULwradQhvrgn0Tiv+KihsqlNEmVSXbaaCYWPWB2kgkOIKkKUGbSox/JHUibdxNozQQ4eEGOiYQRLPGQ0OxKJduymEbwMpSIN1J1IooMgBIG6XvEhIsa5vgY2jVyrgW9vUPJxAiaHdLFttRxCQkTrG3BJqMpOsUhZ3MgQbfmGp8pqSNx7zKDeI8bT6TjFrDVTDoFouoSV613YIVXmiwa12h66t+goOz+HEBl1UlM1dWEs8mTV9OKQKN9EnSSaObhhgTEPX7ekMFF8ReLBkEPgnvLCgg5VsXPeDdQyqJUcYjQzSJTJdVlPOYQFfoAykqTKClsL+PY2ukyIcQqcCTciidDsPSx7lMYjHzmJVBQy5pBoe5sWp5ggDsmhLF40sYcYY4+6yrOP1GVoOSOwqoFFXR/Rh0OiGBLJkAL7CA20wOyIPLe2IWSpjFWayiHgv5kVpxghJdFTWbxowqF7wwi17KXvLYcMyhmhRd0QNb04JBQwiY59Av00xOqAy6lKku80udvOHJKb6bZICNmxZoRa7duzX6xGNHyAPYSVM47bVrXCou6ly0QzS0yVcetHNF0RBsCwZB+RYMihd6RI4NClvgNiHTWKFw3k0JQ6+sqzD9ZlSKy6HfKEMeqG9u0hh8Qbi449t4tFKxtx74Eq6xDSq2HKIazKKUw7NDEB8FxrK8mhlkPszcKgRl/6/roMc+9b5Ywwlt2MIPXgkODtAVeHR4NAGh86XCBG3cGXtueQJJIV+odNP3HEc6118aJeDt0bVZ59sBzCKkBaCQmFRY2aU3/KMG7JN5F9osgpgnbfhKgjEDLQHNJXPCpgKocQZ7AC3w+6+w6iy1bxopZD7L9NE2UfaFOjSbNGuEFpUVvWfrSiGGLNgKgdCqsGWDti/hIkriJbG7YFUw5hBlET0bIbj/Jc63+1sxwqm/o7ndiNaICKYzLblri5udlut+X/+X8a4gs0cAg5XiBpGlY1NJeU0kSJJofEn+VREDhlwAVoONG9ByTTFs0qYcwhg2qTDhsaxxH55rR22FbnOpiVX4/bQxx4FunPWh/pOIQkzWqegBKjttdmVfvRkkMCcUXHvqpABiazoKpAvrWXOWTOIV1epoA/t7OO9jw0hEkhvJ76+xtbGGaV5LpMgVoQ6TiEdCuerGpoUbfN+K4cElVkLGZbqzcDCAahvB0Yt308ewsOmXZ1RHPD9kqOTV68aM4hZr+jgtWCWXAIkqy2qoGeEwqAbOoYm3JIuK6oGmqVJfpdQgQRyKnP4pC8e0CA+e7Grb5WEUjtB+swetFqwcx1GZY0K5cbplt/tmWn1SPVHAKWuhizq2tuRuKatJUVqFrrULvcwbfnMK7hNqX1nIQJ49siY4AcYtMOM8+sFsxCDiHdimU6Q2j+etfWQxva1KLkA7HE2oyAjldLOYCF7FB42pFD5n21ZjYaHxQjMahRe8guUSb17VX20Cmlr7WHsFh1kVYFu7Ccis+6PFJddSRWk6hyGiAk3JI0gEOmLz0OY78sh4FzVsColJEPisEi1BLfnlG2sjSobYMxNhxC8hl5MFpnUXeND4kBAyBrmjQBnlfLvQf2kNFySWHHIaM5IzkMAp98UAxrdpS1AXSZ0YgGgI/TZUjSLJ/IACJLYke31SNVcgiIIZEILXUF2xabCwL8si5tyTUsOfTeKrFVQN8eVM0QlkHk0ItN5Zkq13Ee315mVSMWtVjz1o1DgjOnyYoBddWkCZBSf1HbZBpYc+j9fTw3GHqkV7HVDGFTDnWcZW61YFY2NW5Vw/uB8jSrR6rkkFgJAMyKTavdAoSim9n7DouuQrfLxTvZRMYTdIKI72EvdAMpdZl+iDAOqwWz4xDSaTbyQOcQrHOFjzQeSVE+EjgHpN6Fni6gIxo2DwhO9nPuu3GII072ypZHzdgGnmuFxYvSnGvnzYE+kENI2/QEplth6TdS+6HoLytfDSG+aDHHp0TDXoI5h14Js+4cKniEtUOauGY7vHhRzqGuG7Z+JIeQa9+AsVVI25B9TT6w303MCQENvw2c3WleVIV+HMp5dFd3uDahnP0R54NiJNFFxLfvEqGW1VOPf0rwOKnXWx8fwq1qQCGsfdGeQ6IYkk2tUqGxIDBG08cz688hTiNsWKyyvHJPojsqi1BjHGJjg5lnGJDajzyK00L1b4vajwJwGJEIpI3ankPA8lI3t0pQWxcIBRWmR6wJQZ6FQ+9YCFslHnmuVSOGWr799M0xqmBFIOGQDkZyyGD3J6xzzJ5DQAzZzcAr0ZA10JL9q9zzSjV5hzNxCHYTKDmE9bWqcq7MtvJMFR8ymcBnyKHZjW77J2w6iTWHwAk2g3xqNDQDknCQajMealLa3DYc2qjSu9BRkEvHfFMOsa9VwaH7rgY1mlg4J4d0FrvQMiQz0TR9rqCmrYNFzVHrJOjdyxpdyyRpqqjoseDQ2iftnRtaAHFTuS4rcq3NeVXqvP3fGeuqybDk1Fk5pNlRFX1uWzkECgEUxe1KNGJ2WA0GxpNxpfUUra4WHOKSJtzL6hQBs+UcSkn0rAwN5ahzHd0SZdKX/pwcwkrRmkAdAUsOQZ5K58DqUCfNUBqC7Q3Wh7q/Wd5yb8GhQoCGezydClS01C/jfa35LndqnDjE3hzzEQ0GOdfzcki5pyo+Q98uxugB814+B1aHhlmDF4OlzQadeN4y3SOZ+DDnUH1kc1hWBegpyMwwnmtVlHyccOLQlD529Os/3h5C5zfUwKcOW+U6RiMQTTKuwAFoJM1kEaZov3uM43iMRI9lI4jMOdS040JhZ7Q1snGIrCalmCGsDC+2dJl9K0cLH+rba4qBJKayzhDXQZliUqNRHNghxCSZsWDMIcBbfz9PxnEcx5vdHgtXSCqIihnCegqd5JB1R9knc0hhVUtUcE8OAQ844oNVUQD/rZk060BFnETGHDIupoYpvhaWJNL7ZA2bulMB7KfFh9CpeydIpiT15JBFJSu0nBoh5y7DhVHJYMoh6wSNpKSa97XCOTFy357dW3eUfa4cUsSqhXaOE/pxCCy9YlIi5Fszi2mf+8ftalMO2bqTEs9+/IMsDXyyWg692E2K+XS/TGVVy/bx6MchYMeoGiAgTZomhnW4G58ya8gha3dS8oPtyY8nMzFU2EMdC2A/U5dhddU5LPYTsgCs/VEVasGjWykNWxLhNq4hh2yNeElwiOdaTXyySg6xl875+k+KMXLAgVU5pHGoXnIILLt6fx2wcG0FUU59NUM15FyEGYdsxZBksvbaJ74uXd+KD03p8f9Mprgq8NG+PbeqQdFQDunc0V4cAq6WujADGs7tmMvGvAIgkvXqmHHIttZAkpzluVZN1VCLQ+xXq9GLKD6DQ2isWh4O78MhsF66KXjAixO2gTHc5ZnAfRFOMOOQ+Z04fshCQ0a51gojSv+/R77+E3UZnjSTx9b7cAj4NrqWYmjyiC+4wW7zhIQKcWfIoff3xDgktZTlVdJ8Uw6D8GJpD01vDfco+zfrMqzBQ1XO0YND6t5DDNCqBgZU3MisSiBNtXMYc+j9PTGqWsl3GUJhmGut5dCUuj0SZSXgghnVkZjVMVZA9sVTZHZ7cAikyvQ7VkJ3CDpy471qh8MwVffoWHDo/X2DJjWaUEwf4jOETXKtJw5ZbakgRVd7CFRKq9L9WIOHzSOZAgoV/bQFGB3GKhbjuUzPRNoZ0rAfUjnIbJ3gTRwF/J2i2u1Awo25JqN09Lfefn3uNI1WAspd7jQIxNOUInG7Wi1aJ6h26IOPhGCBVdnG6bdv6bdv+/1+/40jxbb6EXFI9/kZFVLchFpvYJ8XH/urH0k2TvOHadxAd46kpyxczpUSb0zI3ijXWusyu0HUMsD2Px19Cu6JUJ9ldbh6x7sCcJjaJyBO5qkfRWEYhpGfHs4xflwKnqtf+vm9+N2W+7l2SrV0hrAMow4Dqy4GD3AQ1qdhvY7jeK0TJWdCfrPYbK8p3tdqJYbo6Dxi6GtCXR45TMQh72vV1r82MXJlOcvLh4c4eoMH317KjkJ0NDHfpOziAOZgXbHj+7Ua1L+25BBe0D4E9AggXSzi0C40VMSpjWKBlwhJDnfYWPIy/N9MkxwlBsuhqz2N4JCX4VsZ1FwODVWXKTvWBoqE8H1dbClER5YbBF0IHh50YyAGiHFo1BoNMHrun3D9evBez7dR7sVgHPE8mUlDmYCRq8o5XSa82cIn3y5m7c8ETiHLAHVlUw8vTu1tJ843opuGOjRsOlOIjqj7v2bp0UuBF7iMutFVELWQhLkUepEmVhUYvZ2hivELwXtYOIxOs7nRRhWDwYGQKLHLtNYYTc9QTf1l4HnBo0Mpm1LH186HHw7GS0KWT/aBocoeYrbbkH9deN524TIurxljO9lYu+GBj5PZu9Q+MFRxiNfk95k89GXgeVtuCRW+6y3N9oZ7d106Nj4h0V1G0W3HjTCi9J5mXcdSfxl43my0cDNKX8pc0JQ66VUSvb+PeWfc3mWdhVA5j5FR5q5ml+uded5sO5pwGdSY9z6lbkrkHVbDQM6g5Z3TXY9VHOIcPE4CXoD8ZQSLIXjN9MMomDw7jNK3Vj56St0DIaG2sv1isd7xNjR/zn81vVDMY2S/UHZ8XATbWSWOkBp7zjCkzp2vZlHfXn6bL2/xScnJ01n4ZYtDVZv6gMp94X5VhT2/TEOgPmz/CILV727Gf0tiRQO7pccdtwUOmr2XLhJxknegLQ+cQT1JVM305FdijvtztQgKtBppJsFqEawmQcBbcxaT03f8MH4w/3gSBCv+zeR0+iLIvwyC0wnBZME/mqxWwSKYrILFovxyUt0vCPK/LoprcgTBgt9ltVoUn0z4g+SfB4vJil+lvMZiEkyC/I/8novFz9+f3WPOHzrFg2fMvcl/k/ONWb36JWAdj3cHn3dLhumOM0i9oYsB6vnU+e+aneAcT3COGeP/Y4w5/B/ZsfqSsaPDz+CfZIw52fHoZPkl+MkOy7/kX5dgmcM/yo5H5rDMYfxf/JxjVt2PsfyvDr9VAcYc5hz5nYtPGH8Wh/+XOYxfkV+QP5eTsYxl/I8Kxc//y/Re8qJNKc3cQ95YHPo5lufFXw0u9z+vr6/qw161Rxjg9S+vy9dX3/ejotk2SudPR0apZd0rhsZ+ruz79N6AdV8J9y/s+3fFA3NuMefusDSf7fL1UTS1ubkZ1FsGnWzqGrUcamGa/+u75Ns2Xhr/vBfPKC7Er8X/Vl9wWn1zyxg8izF2e8/KQ/7euCY/Osfpui0Y0H16SynL3KdkJx37emFInp7cY5blGt7kN6THvwD/cYRiHLkUHwAAAABJRU5ErkJggg==" alt="Five Acts" width="236" height="49">
+
+  <div class="card">
+    <!-- Loading -->
+    <div id="view-loading" class="center"><p>Loading…</p></div>
+
+    <!-- Signed out -->
+    <div id="view-signin" class="signin" hidden>
+      <div class="banner" style="text-align:left"><h1>PTO Request Form</h1>
+        <p>Please submit the times you need to take off work and the type of leave you are taking.</p></div>
+      <p>Sign in with your <strong>@fiveactsservices.com</strong> Google account to file a request.</p>
+      <button class="gbtn" id="btn-signin" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Sign in with Google
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form id="view-form" novalidate hidden>
+      <div class="card-body">
+        <div class="banner">
+          <h1>PTO Request Form</h1>
+          <p>Please submit the times you need to take off work and the type of leave you are taking.</p>
+        </div>
+
+        <div id="form-alert" class="alert error" role="alert"></div>
+
+        <div class="grid">
+          <div class="full">
+            <span class="lbl">Employee Name <span class="req">*</span></span>
+            <div class="pair">
+              <div class="field" data-f="first_name">
+                <input type="text" id="first_name" name="first_name" maxlength="80" autocomplete="given-name" aria-label="First Name">
+                <div class="hint">First Name</div>
+                <div class="err-msg"></div>
+              </div>
+              <div class="field" data-f="last_name">
+                <input type="text" id="last_name" name="last_name" maxlength="80" autocomplete="family-name" aria-label="Last Name">
+                <div class="hint">Last Name</div>
+                <div class="err-msg"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" data-f="email">
+            <label class="lbl" for="email">Corporate Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" readonly>
+            <div class="hint">example@fiveactsservices.com</div>
+          </div>
+          <div class="field" data-f="employee_id">
+            <label class="lbl" for="employee_id">Employee ID <span class="req">*</span></label>
+            <input type="text" id="employee_id" name="employee_id" maxlength="40">
+            <div class="err-msg"></div>
+          </div>
+
+          <div class="field" data-f="start_date">
+            <label class="lbl" for="start_date">Leave Start Date <span class="req">*</span></label>
+            <input type="date" id="start_date" name="start_date">
+            <div class="hint">Date</div>
+            <div class="err-msg"></div>
+          </div>
+          <div class="field" data-f="end_date">
+            <label class="lbl" for="end_date">Leave End Date <span class="req">*</span></label>
+            <input type="date" id="end_date" name="end_date">
+            <div class="hint">Date</div>
+            <div class="err-msg"></div>
+          </div>
+
+          <div class="field" data-f="days_requested">
+            <label class="lbl" for="days_requested">Number of Days Requested <span class="req">*</span></label>
+            <input type="number" id="days_requested" name="days_requested" min="0.5" max="365" step="0.5" placeholder="e.g., 23" inputmode="decimal">
+            <div class="hint" id="days-hint">Filled in with weekdays between your dates — edit if needed.</div>
+            <div class="err-msg"></div>
+          </div>
+          <div class="field" data-f="collect_from" role="radiogroup" aria-labelledby="cf-lbl">
+            <span class="lbl" id="cf-lbl">Collect Time Off From <span class="req">*</span></span>
+            <div class="radios">
+              <label class="radio"><input type="radio" name="collect_from" value="accrued"> Accrued Days</label>
+              <label class="radio"><input type="radio" name="collect_from" value="unpaid"> Unpaid Days</label>
+              <label class="radio"><input type="radio" name="collect_from" value="accrued_then_unpaid"> Use all accrued and remaining will be unpaid</label>
+            </div>
+            <div class="err-msg"></div>
+          </div>
+
+          <div class="field full" data-f="reason">
+            <label class="lbl" for="reason">Reason for Leave or Comments</label>
+            <textarea id="reason" name="reason" maxlength="2000"></textarea>
+            <div class="counter"><span id="reason-count">0</span>/2000</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <button class="btn" type="submit" id="btn-submit">Submit Request</button>
+      </div>
+    </form>
+
+    <!-- Success -->
+    <div id="view-done" class="center" hidden>
+      <div class="done-icon">✓</div>
+      <h2>Request submitted</h2>
+      <p id="done-text">Your request has been sent for approval.</p>
+      <div class="ref" id="done-ref"></div>
+      <p>A confirmation has been emailed to you. You'll get another email once it's approved or declined.</p>
+      <div id="done-warn" class="alert warn" style="margin:14px 0 0;text-align:left"></div>
+      <p style="margin-top:20px"><button class="btn secondary" type="button" id="btn-another">File another request</button></p>
+    </div>
+  </div>
+
+  <div class="history" id="history" hidden>
+    <h3>My PTO requests</h3>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+/* ======== CONFIG — same values the rest of the portal uses ======== */
+const SUPABASE_URL      = "https://frwlywcmagiheihdgjjy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Yz8DFu6H6rEur2vjJSEUlw_oAGMy1Nq";
+const COMPANY_DOMAIN    = "fiveactsservices.com";
+/* ================================================================== */
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $  = (s, el = document) => el.querySelector(s);
+const COLLECT = {
+  accrued: "Accrued Days",
+  unpaid: "Unpaid Days",
+  accrued_then_unpaid: "Use all accrued and remaining will be unpaid",
+};
+const STATUS = { pending: "Pending", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" };
+let currentUser = null;
+let daysEditedByHand = false;
+
+function show(view) {
+  for (const id of ["view-loading", "view-signin", "view-form", "view-done"]) $("#" + id).hidden = id !== view;
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function fmtDays(n) { n = Number(n); return (n % 1 ? n.toFixed(1) : n) + (n === 1 ? " day" : " days"); }
+function store(key, val) { try { localStorage.setItem(key, val); } catch {} }
+function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
+
+/** Weekdays (Mon–Fri) between two ISO dates, inclusive. */
+function weekdaysBetween(a, b) {
+  const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number);
+  const s = new Date(y1, m1 - 1, d1), e = new Date(y2, m2 - 1, d2);
+  if (e < s) return 0;
+  let n = 0;
+  for (const d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w && w !== 6) n++; }
+  return n;
+}
+
+// ---------- Auth ----------
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  await onSession(session);
+  sb.auth.onAuthStateChange((_e, s) => { if ((s?.user?.id ?? null) !== (currentUser?.id ?? null)) onSession(s); });
+}
+async function onSession(session) {
+  const user = session?.user;
+  if (!user) { currentUser = null; $("#history").hidden = true; return show("view-signin"); }
+  if (!user.email?.toLowerCase().endsWith("@" + COMPANY_DOMAIN)) {
+    await sb.auth.signOut();
+    show("view-signin");
+    $("#view-signin p").innerHTML = `<span style="color:#c62828">That account isn't a Five Acts account.</span> Please sign in with your <strong>@${COMPANY_DOMAIN}</strong> Google account.`;
+    return;
+  }
+  currentUser = user;
+  prefill();
+  show("view-form");
+  loadHistory();
+}
+$("#btn-signin").addEventListener("click", () => sb.auth.signInWithOAuth({
+  provider: "google",
+  options: { redirectTo: location.href, queryParams: { hd: COMPANY_DOMAIN, prompt: "select_account" } },
+}));
+
+function prefill() {
+  const meta = currentUser.user_metadata || {};
+  const full = (meta.full_name || meta.name || "").trim();
+  const parts = full.split(/\s+/);
+  if (!$("#first_name").value) $("#first_name").value = meta.given_name || (parts.length > 1 ? parts.slice(0, -1).join(" ") : full);
+  if (!$("#last_name").value)  $("#last_name").value  = meta.family_name || (parts.length > 1 ? parts.at(-1) : "");
+  $("#email").value = currentUser.email;
+  if (!$("#employee_id").value) $("#employee_id").value = load("pto_employee_id") || "";
+}
+
+// ---------- Form behaviour ----------
+function autoDays() {
+  const a = $("#start_date").value, b = $("#end_date").value;
+  if (b && a) $("#end_date").min = a;
+  if (!a || !b || daysEditedByHand) return;
+  const n = weekdaysBetween(a, b);
+  $("#days_requested").value = n > 0 ? n : "";
+}
+$("#start_date").addEventListener("change", () => { $("#end_date").min = $("#start_date").value; autoDays(); });
+$("#end_date").addEventListener("change", autoDays);
+$("#days_requested").addEventListener("input", e => { daysEditedByHand = e.target.value !== ""; });
+$("#reason").addEventListener("input", e => { $("#reason-count").textContent = e.target.value.length; });
+$("#view-form").addEventListener("input", e => e.target.closest(".field")?.classList.remove("invalid"));
+$("#view-form").addEventListener("change", e => e.target.closest(".field")?.classList.remove("invalid"));
+
+function setErrors(map) {
+  document.querySelectorAll(".field.invalid").forEach(f => f.classList.remove("invalid"));
+  let first = null;
+  for (const [k, msg] of Object.entries(map)) {
+    const f = document.querySelector(`.field[data-f="${k}"]`);
+    if (!f) continue;
+    f.classList.add("invalid");
+    f.querySelector(".err-msg").textContent = msg;
+    first ??= f;
+  }
+  first?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function alertBox(msg) { const a = $("#form-alert"); a.textContent = msg || ""; a.classList.toggle("show", !!msg); }
+
+function collect() {
+  return {
+    first_name: $("#first_name").value.trim(),
+    last_name: $("#last_name").value.trim(),
+    employee_id: $("#employee_id").value.trim(),
+    start_date: $("#start_date").value,
+    end_date: $("#end_date").value,
+    days_requested: $("#days_requested").value === "" ? null : Number($("#days_requested").value),
+    collect_from: document.querySelector('input[name="collect_from"]:checked')?.value || "",
+    reason: $("#reason").value.trim(),
+  };
+}
+function validate(v) {
+  const e = {};
+  if (!v.first_name) e.first_name = "Required";
+  if (!v.last_name) e.last_name = "Required";
+  if (!v.employee_id) e.employee_id = "Required";
+  if (!v.start_date) e.start_date = "Required";
+  if (!v.end_date) e.end_date = "Required";
+  else if (v.start_date && v.end_date < v.start_date) e.end_date = "Can't be before the start date";
+  if (v.days_requested == null || !(v.days_requested > 0)) e.days_requested = "Enter a number greater than 0";
+  else if (v.days_requested * 2 !== Math.round(v.days_requested * 2)) e.days_requested = "Use whole or half days (e.g., 1.5)";
+  if (!v.collect_from) e.collect_from = "Choose one";
+  return e;
+}
+
+$("#view-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  alertBox("");
+  const v = collect();
+  const errs = validate(v);
+  if (Object.keys(errs).length) { setErrors(errs); return; }
+
+  const btn = $("#btn-submit");
+  btn.disabled = true; btn.textContent = "Submitting…";
+  try {
+    const { data, error } = await sb.functions.invoke("pto-submit", { body: v });
+    if (error) {
+      let payload = null;
+      try { payload = await error.context.json(); } catch {}
+      if (payload?.fields) setErrors(payload.fields);
+      alertBox(payload?.error || "Something went wrong. Please try again.");
+      return;
+    }
+    store("pto_employee_id", v.employee_id);
+    $("#done-ref").textContent = "Reference: PTO-" + data.request.ref_no;
+    $("#done-text").textContent = `Your request for ${fmtDays(data.request.days_requested)} (${fmtDate(data.request.start_date)} – ${fmtDate(data.request.end_date)}) has been sent to ${data.approver_name} for approval.`;
+    const w = $("#done-warn"); w.textContent = data.email_warning || ""; w.classList.toggle("show", !!data.email_warning);
+    show("view-done");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    loadHistory();
+  } catch (e) {
+    alertBox("Network error — please check your connection and try again.");
+  } finally {
+    btn.disabled = false; btn.textContent = "Submit Request";
+  }
+});
+
+$("#btn-another").addEventListener("click", () => {
+  for (const id of ["start_date", "end_date", "days_requested", "reason"]) $("#" + id).value = "";
+  document.querySelectorAll('input[name="collect_from"]').forEach(r => r.checked = false);
+  $("#reason-count").textContent = "0";
+  daysEditedByHand = false;
+  show("view-form");
+});
+
+// ---------- My requests ----------
+async function loadHistory() {
+  const { data, error } = await sb.from("pto_requests")
+    .select("id, ref_no, start_date, end_date, days_requested, collect_from, status, decision_note, created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const box = $("#history-list");
+  $("#history").hidden = false;
+  if (error) { box.innerHTML = `<p class="empty">Couldn't load your requests.</p>`; return; }
+  if (!data.length) { box.innerHTML = `<p class="empty">You haven't filed any PTO requests yet.</p>`; return; }
+  box.innerHTML = data.map(r => `
+    <div class="item">
+      <div>
+        <div class="t">${esc(fmtDate(r.start_date))} – ${esc(fmtDate(r.end_date))} · ${esc(fmtDays(r.days_requested))}</div>
+        <div class="s">PTO-${r.ref_no} · ${esc(COLLECT[r.collect_from] || r.collect_from)} · filed ${esc(new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</div>
+        ${r.decision_note && r.status !== "cancelled" ? `<div class="note"><strong>Note:</strong> ${esc(r.decision_note)}</div>` : ""}
+        ${r.status === "pending" ? `<button class="linkbtn" data-cancel="${r.id}" type="button">Cancel request</button>` : ""}
+      </div>
+      <span class="chip ${r.status}">${STATUS[r.status] || r.status}</span>
+    </div>`).join("");
+}
+$("#history-list").addEventListener("click", async e => {
+  const id = e.target.dataset?.cancel;
+  if (!id) return;
+  if (!e.target.dataset.armed) {            // first click asks for confirmation
+    e.target.dataset.armed = "1";
+    e.target.textContent = "Click again to confirm cancelling";
+    setTimeout(() => { if (e.target.isConnected && !e.target.disabled) { delete e.target.dataset.armed; e.target.textContent = "Cancel request"; } }, 4000);
+    return;
+  }
+  e.target.disabled = true; e.target.textContent = "Cancelling…";
+  const { error } = await sb.functions.invoke("pto-decide", { body: { id, decision: "cancelled" } });
+  if (error) {
+    let p = null; try { p = await error.context.json(); } catch {}
+    e.target.disabled = false; e.target.textContent = "Cancel request"; delete e.target.dataset.armed;
+    e.target.insertAdjacentHTML("afterend", `<div class="s" style="color:#c62828">${esc(p?.error || "Couldn't cancel.")}</div>`);
+    return;
+  }
+  loadHistory();
+});
+
+init();
+</script>
+</body>
+</html>
