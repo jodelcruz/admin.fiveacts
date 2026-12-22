@@ -69,9 +69,9 @@
       <div><h1>Leave Credits</h1><p id="whoami">View and adjust each employee's PTO credits.</p></div>
     </div>
     <div class="rules">
-      <b>How credits work:</b> each employee earns <b>1.25 days on the 1st of every month</b> after their credit start date (15 days a year).
-      Unused credits <b>reset every Jan 1</b>. Days are deducted when a request is <b>approved</b>.
-      Use <b>Adjust</b> for opening balances or corrections (use a minus number to remove days). Every adjustment is logged.
+      <b>How credits work:</b> starting <b>Feb 15, 2027</b>, each employee earns <b>1.25 days on the 15th of every month</b> after their credit start date (15 days a year).
+      Unused days <b>carry over</b>. Enter each person's <b>unused 2026 credits</b> with Adjust (reason e.g. "Unused 2026 credits"). Days are deducted when a request is <b>approved</b>.
+      Use <b>Adjust</b> for opening balances or corrections (use a minus number to remove days). Adjustments count right away, and every one is logged.
     </div>
     <div id="body"><div class="center">Loading…</div></div>
   </div>
@@ -89,7 +89,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => String(Math.round(Number(n) * 100) / 100);
 const thisYear = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric" }).format(new Date()));
-let rows = [], year = thisYear, openEmail = null, filter = "";
+const adjYear = Math.max(thisYear, 2027);   // stored with each adjustment for reference
+let rows = [], openEmail = null, filter = "";
 
 async function init() {
   const { data: { session } } = await sb.auth.getSession();
@@ -111,11 +112,9 @@ async function init() {
 }
 
 function renderShell() {
-  const years = [thisYear, thisYear - 1];
   $("#body").innerHTML = `
     <div class="toolbar">
       <input type="search" id="search" placeholder="Search name or email">
-      <select id="year">${years.map(y => `<option value="${y}">${y}${y === thisYear ? " (current)" : ""}</option>`).join("")}</select>
       <span class="summary" id="summary"></span>
     </div>
     <div class="scroll"><table>
@@ -126,12 +125,11 @@ function renderShell() {
       <tbody id="tbody"></tbody>
     </table></div>`;
   $("#search").addEventListener("input", e => { filter = e.target.value.trim().toLowerCase(); renderRows(); });
-  $("#year").addEventListener("change", e => { year = Number(e.target.value); openEmail = null; load(); });
 }
 
 async function load() {
   $("#tbody").innerHTML = `<tr><td colspan="8" class="center">Loading…</td></tr>`;
-  const { data, error } = await sb.rpc("pto_all_balances", { p_year: year });
+  const { data, error } = await sb.rpc("pto_all_balances");
   if (error) { $("#tbody").innerHTML = `<tr><td colspan="8" class="center">Couldn't load credits: ${esc(error.message)}</td></tr>`; return; }
   rows = data || [];
   renderRows();
@@ -158,11 +156,11 @@ function renderRows() {
     ${open ? `<tr class="detail"><td colspan="8">
       <div class="adj-form">
         <input class="days" type="number" step="0.25" min="-365" max="365" placeholder="e.g. 2 or -1" data-adjdays>
-        <input class="reason" type="text" maxlength="300" placeholder="Reason (required), e.g. Opening balance for ${year}" data-adjreason>
-        <button class="btn" type="button" data-adjsave="${esc(r.email)}">Add to ${year}</button>
+        <input class="reason" type="text" maxlength="300" placeholder="Reason (required), e.g. Unused 2026 credits" data-adjreason>
+        <button class="btn" type="button" data-adjsave="${esc(r.email)}">Add</button>
         <span data-adjmsg></span>
       </div>
-      <div class="hist" id="hist"><h4>Adjustments in ${year}</h4><div>Loading…</div></div>
+      <div class="hist" id="hist"><h4>Adjustments</h4><div>Loading…</div></div>
     </td></tr>` : ""}`;
   }).join("");
   if (openEmail) loadHistory(openEmail);
@@ -170,11 +168,11 @@ function renderRows() {
 
 async function loadHistory(email) {
   const { data, error } = await sb.from("pto_adjustments")
-    .select("days, reason, created_by, created_at").eq("email", email).eq("year", year).order("created_at", { ascending: false });
+    .select("days, reason, created_by, created_at").eq("email", email).order("created_at", { ascending: false });
   const box = $("#hist");
   if (!box) return;
-  if (error) { box.innerHTML = `<h4>Adjustments in ${year}</h4><div>Couldn't load history.</div>`; return; }
-  box.innerHTML = `<h4>Adjustments in ${year}</h4>` + (data.length ? data.map(a => `<div>
+  if (error) { box.innerHTML = `<h4>Adjustments</h4><div>Couldn't load history.</div>`; return; }
+  box.innerHTML = `<h4>Adjustments</h4>` + (data.length ? data.map(a => `<div>
       <span class="${a.days > 0 ? "plus" : "minus"}">${a.days > 0 ? "+" : ""}${num(a.days)}</span>
       · ${esc(a.reason)} · <span class="em">${esc(a.created_by)}, ${esc(new Date(a.created_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }))}</span>
     </div>`).join("") : `<div>No adjustments yet.</div>`);
@@ -194,7 +192,7 @@ $("#body").addEventListener("click", async e => {
     if (Math.round(days * 100) !== days * 100) { msg.textContent = "Use up to 2 decimal places."; return; }
     if (!reason) { msg.textContent = "Add a reason."; return; }
     save.disabled = true; msg.className = ""; msg.textContent = "Saving…";
-    const { error } = await sb.from("pto_adjustments").insert({ email, year, days, reason });
+    const { error } = await sb.from("pto_adjustments").insert({ email, year: adjYear, days, reason });
     save.disabled = false;
     if (error) { msg.className = "err"; msg.textContent = error.message; return; }
     await load();   // keeps the panel open and refreshes the history
