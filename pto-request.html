@@ -290,10 +290,10 @@ async function loadBalance() {
   $("#bal-available").textContent = num(balance.available);
   $("#bal-meta").innerHTML =
     `<b>${balance.year}</b> · Earned ${num(balance.earned)}` +
-    (Number(balance.adjustments) ? ` · Adjusted ${Number(balance.adjustments) > 0 ? "+" : ""}${num(balance.adjustments)}` : "") +
+    (Number(balance.adjustments) ? ` · Carried over / adjusted ${Number(balance.adjustments) > 0 ? "+" : ""}${num(balance.adjustments)}` : "") +
     ` · Used ${num(balance.used)}` +
     (Number(balance.pending) ? ` · <b>${num(balance.pending)} pending approval</b>` : "") +
-    `<br>1.25 days are added on the 1st of each month. Unused days reset on Jan 1.`;
+    `<br>1.25 days are added on the 15th of each month.`;
 }
 
 // ---------- Auth ----------
