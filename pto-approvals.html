@@ -44,6 +44,9 @@
   .msg{font-size:12.5px}
   .msg.err{color:var(--err)}
   .decided{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .bal-warn{color:var(--err);font-weight:600}
+  .bal-ok{color:#0a5d22;font-weight:600}
+  .credits-link{font:inherit;font-size:12px;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:4px 10px;text-decoration:none;margin-right:6px}
   .center{text-align:center;padding:30px 10px;color:var(--muted)}
   .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #c7d0ca;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
   .signout{font:inherit;font-size:12px;background:none;border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:4px;padding:4px 10px;cursor:pointer}
@@ -61,7 +64,7 @@
   <div class="panel">
     <div class="banner">
       <div><h1>PTO Approvals</h1><p id="whoami">Review and decide on time-off requests.</p></div>
-      <button class="signout" id="btn-signout" hidden type="button">Sign out</button>
+      <div><a class="credits-link" id="credits-link" href="pto-credits.html" hidden>Leave Credits</a><button class="signout" id="btn-signout" hidden type="button">Sign out</button></div>
     </div>
     <div id="body"><div class="center">Loading…</div></div>
   </div>
@@ -80,6 +83,8 @@ const COLLECT = { accrued: "Accrued Days", unpaid: "Unpaid Days", accrued_then_u
 const STATUS = { pending: "Pending", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" };
 const focusId = new URLSearchParams(location.search).get("id");
 let rows = [], tab = "pending", signedInId = null;
+let balances = {};   // email -> { available, pending, year }
+const num = n => String(Math.round(Number(n) * 100) / 100);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function fmtDate(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }); }
@@ -121,11 +126,21 @@ async function onSession(session) {
     $("#body").innerHTML = `<div class="center">This page is only for the PTO approver.<br>To file your own request, use the <a href="pto-request.html">PTO Request Form</a>.</div>`;
     return;
   }
+  sb.rpc("is_pto_credit_editor").then(({ data }) => { $("#credits-link").hidden = data !== true; });
   await load();
 }
 $("#btn-signout").onclick = () => sb.auth.signOut();
 
+async function loadBalances() {
+  try {
+    const { data, error } = await sb.rpc("pto_all_balances");
+    if (error) throw error;
+    balances = Object.fromEntries((data || []).map(b => [b.email.toLowerCase(), b]));
+  } catch (e) { balances = {}; }
+}
+
 async function load() {
+  await loadBalances();
   const { data, error } = await sb.from("pto_requests").select("*").order("created_at", { ascending: false }).limit(500);
   if (error) { $("#body").innerHTML = `<div class="center">Couldn't load requests: ${esc(error.message)}</div>`; return; }
   rows = data;
@@ -150,6 +165,26 @@ function render() {
   }
 }
 
+function balanceRow(r) {
+  if (r.status === "approved" && r.paid_days != null) {
+    return `<dt>Leave credits used</dt><dd>${num(r.paid_days)} from PTO${Number(r.unpaid_days) ? " · " + num(r.unpaid_days) + " unpaid" : ""}</dd>`;
+  }
+  if (r.status !== "pending") return "";
+  const b = balances[(r.email || "").toLowerCase()];
+  if (!b) return `<dt>PTO balance</dt><dd>—</dd>`;
+  const avail = Number(b.available), days = Number(r.days_requested);
+  let note = "";
+  if (r.collect_from === "accrued") {
+    note = avail + 1e-9 < days
+      ? ` · <span class="bal-warn">Not enough for ${num(days)} day${days === 1 ? "" : "s"}. Add credits first or decline.</span>`
+      : ` · <span class="bal-ok">Enough credits</span>`;
+  } else if (r.collect_from === "accrued_then_unpaid") {
+    const paid = Math.min(Math.max(avail, 0), days);
+    note = ` · <span class="bal-ok">Will use ${num(paid)} from PTO${days - paid > 0 ? ", " + num(days - paid) + " unpaid" : ""}</span>`;
+  }
+  return `<dt>PTO balance (${b.year})</dt><dd>${num(avail)} days available${note}</dd>`;
+}
+
 function card(r) {
   const decided = r.status !== "pending";
   return `<div class="req" id="r-${r.id}">
@@ -163,6 +198,7 @@ function card(r) {
       <dt>Leave dates</dt><dd>${esc(fmtDate(r.start_date))} – ${esc(fmtDate(r.end_date))}</dd>
       <dt>Days requested</dt><dd>${esc(fmtDays(r.days_requested))}</dd>
       <dt>Collect time off from</dt><dd>${esc(COLLECT[r.collect_from] || r.collect_from)}</dd>
+      ${balanceRow(r)}
       <dt>Reason / comments</dt><dd>${r.reason ? esc(r.reason) : "—"}</dd>
     </dl>
     ${decided
@@ -205,6 +241,7 @@ $("#body").addEventListener("click", async e => {
   }
   const i = rows.findIndex(r => r.id === id);
   if (i > -1) rows[i] = data.request;
+  await loadBalances();
   render();
   if (data.email_warning) alert(data.email_warning);
 });
