@@ -324,34 +324,21 @@
   [data-theme="dark"] .theme-toggle-btn:hover { border-color: var(--green); color: #8fe0a3; }
   [data-theme="dark"] .theme-toggle-btn .icon-sun { display: none; }
   [data-theme="dark"] .theme-toggle-btn .icon-moon { display: flex; }
-  #snowToggleBtn.active { background: #eaf4fb; border-color: #4A90E2; color: #2a6db3; }
-  [data-theme="dark"] #snowToggleBtn.active { background: #16283a; border-color: #4A90E2; color: #8fc4f0; }
+  #fireworksToggleBtn.active { background: #fdf5e2; border-color: #d9a441; color: #9a6a12; }
+  [data-theme="dark"] #fireworksToggleBtn.active { background: #3a2f17; border-color: #d9a441; color: #f0c56a; }
 
-  .snowfall-layer {
+  .fireworks-layer {
     display: none;
     position: fixed;
     inset: 0;
-    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
     pointer-events: none;
     z-index: 150;
   }
-  .snowfall-layer.show { display: block; }
-  .snowflake-piece {
-    position: absolute;
-    top: -12px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.9);
-    box-shadow: 0 0 4px rgba(255,255,255,0.7);
-    animation-name: snowfallDrift;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-  }
-  @keyframes snowfallDrift {
-    0%   { transform: translateY(-12px) translateX(0); }
-    100% { transform: translateY(105vh) translateX(var(--drift, 20px)); }
-  }
+  .fireworks-layer.show { display: block; }
   @media (prefers-reduced-motion: reduce) {
-    .snowfall-layer { display: none !important; }
+    .fireworks-layer { display: none !important; }
   }
 
   html { -webkit-text-size-adjust: 100%; }
@@ -2562,98 +2549,11 @@
     .birthday-popup-card { animation: none; }
   }
 
-  /* ── Holiday season decorations (ber months) ── */
-  .holiday-lights {
-    position: absolute;
-    top: -6px;
-    left: 0;
-    right: 0;
-    height: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    padding: 0 16px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .holiday-bulb {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    box-shadow: 0 0 5px 1.5px currentColor;
-    animation-name: bulbTwinkle;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-  }
-  @keyframes bulbTwinkle {
-    0%, 100% { opacity: 0.35; transform: scale(0.85); }
-    50% { opacity: 1; transform: scale(1.1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .holiday-bulb { animation: none; opacity: 0.8; }
-  }
-  /* Needs an unclipped positioning context to sit on — the avatar
-     circle itself has overflow:hidden (to keep photos cropped round),
-     which would clip the hat down to a barely-visible sliver if placed
-     directly inside it. */
-  .santa-hat-overlay {
-    position: absolute;
-    top: -40%;
-    left: -10%;
-    width: 70%;
-    transform: rotate(-16deg);
-    pointer-events: none;
-    z-index: 3;
-    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));
-  }
-  /* Wraps just the My Status card's avatar — shrinks to fit its child
-     via inline-block, so it works at every breakpoint without needing
-     matching size rules duplicated here. */
+  /* Wraps the My Status card's avatar (it used to hold the holiday hat). */
   .avatar-hat-wrap {
     position: relative;
     display: inline-block;
     flex-shrink: 0;
-  }
-
-  /* Small holly accents next to headings — same shared SVG shape at
-     two sizes, one for the main "Clock System" title and a smaller
-     one for the "Team Attendance" section heading. */
-  .holly-sprig {
-    display: inline-block;
-    width: 30px;
-    height: 20px;
-    vertical-align: middle;
-    margin-left: 6px;
-    transform: rotate(-8deg);
-  }
-  .holly-sprig-small { width: 22px; height: 15px; }
-  .holly-sprig svg { width: 100%; height: 100%; }
-
-  /* A miniature version of the nav's string lights, draped along the
-     top edge of the digital clock so the two festive touches read as
-     one consistent decoration rather than two unrelated ones. */
-  .mini-garland {
-    position: absolute;
-    top: -5px;
-    left: 12%;
-    right: 12%;
-    height: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
-  }
-  .mini-garland span {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    box-shadow: 0 0 4px 1px currentColor;
-    animation-name: bulbTwinkle;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mini-garland span { animation: none; opacity: 0.8; }
   }
 
   /* ── PROCTORING ANNOUNCEMENTS link card (dashboard sidebar) ── */
@@ -3473,8 +3373,8 @@
   }
 
   @media (max-width: 640px) {
-    /* Snow toggle lives in the Quick Links menu on phones */
-    #snowToggleBtn { display: none; }
+    /* Fireworks toggle lives in the Quick Links menu on phones */
+    #fireworksToggleBtn { display: none; }
     .nav-mobile-only { display: flex !important; }
 
     /* Org chart: stacked top-to-bottom instead of a wide tree */
@@ -3663,13 +3563,12 @@
       are set in the Apps Script backend) before using it.
     </div>
   </div>
-  <div class="login-footnote">Five Acts Services Corp. &middot; Internal use only &middot; v2026.11.16</div>
+  <div class="login-footnote">Five Acts Services Corp. &middot; Internal use only &middot; v2026.12.27</div>
 </div>
 
 <!-- ══════════════ MAIN APP (post-login) ══════════════ -->
 <div class="app-page" id="appPage">
   <nav class="app-nav">
-    <div class="holiday-lights" id="holidayLights"></div>
     <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
     <div class="app-nav-inner">
       <button type="button" class="app-brand" onclick="showDashboardPage(); closeMobileNav();" aria-label="Go to dashboard">
@@ -3713,8 +3612,8 @@
         <a href="#" id="apacNavLink" onclick="event.preventDefault(); showApacSchedulePage();">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg></span>APAC Schedule
         </a>
-        <a href="#" id="snowNavLink" class="nav-mobile-only" role="button" aria-pressed="false" onclick="event.preventDefault(); toggleSnowEffect();">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="19.1" y2="4.9"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span><span id="snowNavLabel">Snow effect: off</span>
+        <a href="#" id="fireworksNavLink" class="nav-mobile-only" role="button" aria-pressed="false" onclick="event.preventDefault(); toggleFireworks();">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span><span id="fireworksNavLabel">Fireworks: off</span>
         </a>
         <a href="#" id="adminNavLink" class="admin-nav-link" style="display:none;" onclick="event.preventDefault(); showAdminPage();">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 5 6v5.5c0 4.6 3 7.9 7 9.2 4-1.3 7-4.6 7-9.2V6l-7-2.7Z"/></svg></span>Admin
@@ -3726,8 +3625,8 @@
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
         </button>
-        <button type="button" class="theme-toggle-btn" id="snowToggleBtn" onclick="toggleSnowEffect()" aria-label="Toggle snow effect" title="Toggle snow effect">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="19.1" y2="4.9"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        <button type="button" class="theme-toggle-btn" id="fireworksToggleBtn" onclick="toggleFireworks()" aria-label="Toggle fireworks" aria-pressed="false" title="Toggle fireworks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>
         </button>
         <button type="button" class="app-user-trigger" id="userMenuTrigger" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false">
           <span class="app-user-avatar" id="userAvatar"></span>
@@ -3747,14 +3646,7 @@
     <div id="dashboardView">
       <div class="panel-header">
         <div class="panel-header-left">
-          <h1>Clock System <span class="holly-sprig" aria-hidden="true">
-            <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 34 Q2 22 12 8 Q18 18 20 26 Q22 14 32 4 Q30 18 26 28 Q34 16 46 16 Q36 24 28 30 Q40 26 50 32 Q36 32 26 32 Q20 36 14 34 Z" fill="#2a9138"/>
-              <circle cx="18" cy="30" r="4" fill="#d21f3c"/>
-              <circle cx="26" cy="33" r="4" fill="#d21f3c"/>
-              <circle cx="22" cy="27" r="3.5" fill="#e0284f"/>
-            </svg>
-          </span></h1>
+          <h1>Clock System</h1>
           <div class="date-tag" id="dateTag">Loading date…</div>
         </div>
 
@@ -3763,7 +3655,6 @@
         </div>
 
         <div class="digital-clock-wrap">
-          <div class="mini-garland" aria-hidden="true"></div>
           <div class="digital-date" id="digitalDate">Loading date…</div>
           <div class="digital-time" id="digitalTime">
             <span id="digitalTimeText">--:--:--</span><span class="ampm" id="digitalAmPm"></span>
@@ -3775,14 +3666,7 @@
       <div class="dashboard-columns">
         <div class="dashboard-main">
           <div class="section-heading">
-            <h2>Team Attendance <span class="holly-sprig holly-sprig-small" aria-hidden="true">
-              <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14 34 Q2 22 12 8 Q18 18 20 26 Q22 14 32 4 Q30 18 26 28 Q34 16 46 16 Q36 24 28 30 Q40 26 50 32 Q36 32 26 32 Q20 36 14 34 Z" fill="#2a9138"/>
-                <circle cx="18" cy="30" r="4" fill="#d21f3c"/>
-                <circle cx="26" cy="33" r="4" fill="#d21f3c"/>
-                <circle cx="22" cy="27" r="3.5" fill="#e0284f"/>
-              </svg>
-            </span></h2>
+            <h2>Team Attendance</h2>
             <span class="attendance-sync-note" id="attendanceSyncNote" aria-live="polite"></span>
           </div>
 
@@ -4121,7 +4005,7 @@
     <span class="app-footer-sep" aria-hidden="true">&middot;</span>
     <span>Alabang, Muntinlupa, Philippines</span>
     <span class="app-footer-sep" aria-hidden="true">&middot;</span>
-    <span class="app-footer-version">Staff Portal v2026.11.16</span>
+    <span class="app-footer-version">Staff Portal v2026.12.27</span>
   </footer>
 </div>
 
@@ -4185,14 +4069,10 @@
   <img id="announcementImgLightboxImg" src="" alt="Announcement attachment" onclick="event.stopPropagation()">
 </div>
 
-<!-- Gentle falling snow — opt-in via the snowflake toggle in the nav
-     (see toggleSnowEffect), not always-on. Fixed + pointer-events:
-     none, so it drifts over everything without ever blocking a click.
-     Generated once by renderSnowfall(); shown/hidden purely via the
-     "show" class rather than being added/removed from the DOM, so
-     toggling it on and off doesn't need to regenerate the flakes
-     each time. -->
-<div class="snowfall-layer" id="snowfallLayer"></div>
+<!-- New Year fireworks: opt-in via the burst button in the nav (see
+     toggleFireworks). A transparent canvas over the page that ignores
+     clicks, so nothing underneath is blocked. -->
+<canvas class="fireworks-layer" id="fireworksLayer" aria-hidden="true"></canvas>
 
 <!-- Post-login birthday popup. Shown at most once per page session
      (see checkBirthdayPopup in the script below) — not re-triggered by
@@ -5167,21 +5047,6 @@
   // one, otherwise the generic placeholder icon — used everywhere an
   // avatar is rendered (grid cards, My Status, the profile modal) so
   // they all stay in sync automatically once a photo is added.
-  // The Santa hat (holiday season) lives as static markup inside the
-  // profile modal only, right next to #modalAvatar — not generated
-  // here, since it's deliberately scoped to just that one view rather
-  // than every avatar across the dashboard.
-
-  // A simple cone + pom-pom + fur-trim shape rather than an emoji —
-  // there's no single "Santa hat" emoji reliably supported across every
-  // platform/font, so a small inline SVG guarantees it always renders.
-  // Used only on the My Status card's avatar (top of the dashboard) —
-  // deliberately not on the grid cards or the profile modal.
-  const SANTA_HAT_SVG = '<svg class="santa-hat-overlay" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M20 72 Q8 38 52 12 Q92 40 82 72 Z" fill="#d21f3c"/>' +
-    '<circle cx="52" cy="12" r="11" fill="#fff"/>' +
-    '<rect x="8" y="64" width="84" height="20" rx="10" fill="#fff"/>' +
-    '</svg>';
 
   // Client-side cache for actual photo bytes — {name: {dataUri, updatedAt}}.
   // getAttendanceToday() only sends a lightweight version stamp per
@@ -7538,7 +7403,7 @@
       card.onclick = function () { openModal(name); };
       card.innerHTML =
         '<div class="my-status-badge">You</div>' +
-        '<span class="avatar-hat-wrap"><div class="my-status-avatar">' + avatarHtmlFor(name) + '</div>' + SANTA_HAT_SVG + '</span>' +
+        '<span class="avatar-hat-wrap"><div class="my-status-avatar">' + avatarHtmlFor(name) + '</div></span>' +
         '<div class="my-status-info">' +
         '<div class="my-status-name">' + escapeHtml(name) + '</div>' +
         '<div class="my-status-line"><span class="dot"></span>' + statusText + '</div>' +
@@ -8444,91 +8309,161 @@
     if (clearBtn) clearBtn.disabled = false;
   }
 
-  /* ---------- Holiday season decorations (ber months) ---------- */
-  // Purely decorative and not tied to login — these render immediately
-  // so they're visible on the sign-in screen too, not just after
-  // signing in. Both use CSS animations with animation-iteration-count:
-  // infinite, so they only need to be generated once; no ongoing JS
-  // upkeep or re-render loop required.
+  /* ---------- New Year fireworks (opt-in) ----------
+     Toggled with the burst button in the nav (or "Fireworks" in Quick
+     Links on phones); the choice is remembered per browser. Drawn on a
+     transparent canvas that ignores clicks. The animation only runs while
+     it's switched on AND the tab is visible, so it costs nothing otherwise.
+     Hidden entirely for anyone whose device asks for reduced motion. */
+  const FIREWORKS_KEY = 'fa_fireworks_enabled';
+  const FIREWORK_COLORS = ['#e8a817', '#3AB54A', '#E0284F', '#4A90E2', '#f5c518', '#ff6a3d', '#a85cff'];
+  const fw = { canvas: null, ctx: null, rockets: [], sparks: [], raf: 0, nextLaunch: 0, w: 0, h: 0, dpr: 1, last: 0 };
 
-  function renderHolidayLights() {
-    const container = document.getElementById('holidayLights');
-    if (!container) return;
-    const colors = ['#E0284F', '#3AB54A', '#f0c36d', '#4A90E2'];
-    const bulbCount = 24;
-    for (let i = 0; i < bulbCount; i++) {
-      const bulb = document.createElement('div');
-      bulb.className = 'holiday-bulb';
-      const color = colors[i % colors.length];
-      bulb.style.background = color;
-      bulb.style.color = color; // box-shadow glow uses currentColor
-      bulb.style.animationDuration = (1.3 + Math.random() * 0.8) + 's';
-      bulb.style.animationDelay = (Math.random() * 1.5) + 's';
-      container.appendChild(bulb);
+  function fireworksEnabled() {
+    try { return localStorage.getItem(FIREWORKS_KEY) === 'true'; } catch (e) { return false; }
+  }
+
+  function fireworksReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function resizeFireworks() {
+    if (!fw.canvas) return;
+    fw.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fw.w = window.innerWidth;
+    fw.h = window.innerHeight;
+    fw.canvas.width = Math.round(fw.w * fw.dpr);
+    fw.canvas.height = Math.round(fw.h * fw.dpr);
+    fw.ctx.setTransform(fw.dpr, 0, 0, fw.dpr, 0, 0);
+  }
+
+  function launchRocket() {
+    const x = fw.w * (0.12 + Math.random() * 0.76);
+    fw.rockets.push({
+      x: x, y: fw.h + 10,
+      px: x, py: fw.h + 10,
+      vx: (Math.random() - 0.5) * 60,
+      vy: -(fw.h * (0.95 + Math.random() * 0.35)),          // px per second
+      burstY: fw.h * (0.12 + Math.random() * 0.33),           // explode in the upper part of the screen
+      color: FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)]
+    });
+  }
+
+  function explode(r) {
+    const count = fw.w < 640 ? 44 : 72;                       // lighter on phones
+    const scale = fw.w < 640 ? 0.7 : 1;
+    const speed = (230 + Math.random() * 120) * scale;
+    const second = Math.random() < 0.35 ? FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)] : null;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.12;
+      const v = speed * (0.55 + Math.random() * 0.45);
+      fw.sparks.push({
+        x: r.x, y: r.y, px: r.x, py: r.y,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 1, decay: 0.42 + Math.random() * 0.3,            // fraction of life lost per second
+        color: second && i % 2 ? second : r.color,
+        width: 2.2 + Math.random() * 1.4
+      });
     }
   }
 
-  function renderMiniGarland() {
-    const container = document.querySelector('.mini-garland');
-    if (!container) return;
-    const colors = ['#E0284F', '#3AB54A', '#f0c36d', '#4A90E2'];
-    for (let i = 0; i < 6; i++) {
-      const bulb = document.createElement('span');
-      const color = colors[i % colors.length];
-      bulb.style.background = color;
-      bulb.style.color = color;
-      bulb.style.animationDuration = (1.3 + Math.random() * 0.8) + 's';
-      bulb.style.animationDelay = (Math.random() * 1.5) + 's';
-      container.appendChild(bulb);
+  function fireworksFrame(now) {
+    fw.raf = 0;
+    if (!fw.canvas || !fw.canvas.classList.contains('show') || document.hidden) return;
+    const dt = Math.min((now - (fw.last || now)) / 1000, 0.05);
+    fw.last = now;
+
+    if (now >= fw.nextLaunch) {
+      launchRocket();
+      if (Math.random() < 0.3) launchRocket();                // occasional double
+      fw.nextLaunch = now + 900 + Math.random() * 1500;
     }
+
+    const ctx = fw.ctx;
+    ctx.clearRect(0, 0, fw.w, fw.h);
+    ctx.lineCap = 'round';
+    ctx.shadowBlur = 8;                                       // soft glow, so sparks stand out on light backgrounds
+
+    for (let i = fw.rockets.length - 1; i >= 0; i--) {
+      const r = fw.rockets[i];
+      r.px = r.x; r.py = r.y;
+      r.vy += 380 * dt;                                       // gravity slows the climb
+      r.x += r.vx * dt; r.y += r.vy * dt;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = r.color;
+      ctx.shadowColor = r.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(r.px, r.py + 10); ctx.lineTo(r.x, r.y); ctx.stroke();
+      if (r.y <= r.burstY || r.vy >= 0) { explode(r); fw.rockets.splice(i, 1); }
+    }
+
+    for (let i = fw.sparks.length - 1; i >= 0; i--) {
+      const p = fw.sparks[i];
+      p.px = p.x; p.py = p.y;
+      p.vx *= 1 - 1.15 * dt;                                  // air drag
+      p.vy = p.vy * (1 - 1.15 * dt) + 70 * dt;                // drift down
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) { fw.sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.strokeStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.lineWidth = p.width;
+      ctx.beginPath();
+      ctx.moveTo(p.px - (p.x - p.px) * 3, p.py - (p.y - p.py) * 3);       // short streak behind each spark
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    fw.raf = requestAnimationFrame(fireworksFrame);
   }
 
-  // Snow is opt-in (toggled via the snowflake button in the nav),
-  // unlike the always-on lights/garland/holly above. The flakes are
-  // generated once, here, regardless of whether snow starts on or off
-  // — toggling later just adds/removes the "show" class rather than
-  // regenerating anything, so turning it on responds instantly.
-  function renderSnowfall() {
-    const layer = document.getElementById('snowfallLayer');
-    if (!layer) return;
-    const flakeCount = 28;
-    for (let i = 0; i < flakeCount; i++) {
-      const flake = document.createElement('div');
-      flake.className = 'snowflake-piece';
-      const size = 3 + Math.random() * 5;
-      flake.style.width = size + 'px';
-      flake.style.height = size + 'px';
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
-      flake.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
-      flake.style.animationDuration = (8 + Math.random() * 10) + 's';
-      flake.style.animationDelay = (Math.random() * -15) + 's'; // negative delay so they start mid-fall, not all clustered at the top
-      layer.appendChild(flake);
-    }
+  function startFireworks() {
+    if (!fw.canvas || fw.raf) return;
+    fw.last = 0;
+    fw.nextLaunch = 0;
+    fw.raf = requestAnimationFrame(fireworksFrame);
   }
 
-  function applySnowPreference() {
-    const enabled = localStorage.getItem('fa_snow_enabled') === 'true';
-    const layer = document.getElementById('snowfallLayer');
-    const btn = document.getElementById('snowToggleBtn');
-    if (layer) layer.classList.toggle('show', enabled);
-    if (btn) btn.classList.toggle('active', enabled);
-    const navLink = document.getElementById('snowNavLink');
-    const navLabel = document.getElementById('snowNavLabel');
+  function stopFireworks() {
+    if (fw.raf) cancelAnimationFrame(fw.raf);
+    fw.raf = 0;
+    fw.rockets = [];
+    fw.sparks = [];
+    if (fw.ctx) fw.ctx.clearRect(0, 0, fw.w, fw.h);
+  }
+
+  function applyFireworksPreference() {
+    const enabled = fireworksEnabled();
+    const btn = document.getElementById('fireworksToggleBtn');
+    const navLink = document.getElementById('fireworksNavLink');
+    const navLabel = document.getElementById('fireworksNavLabel');
+    if (btn) { btn.classList.toggle('active', enabled); btn.setAttribute('aria-pressed', enabled ? 'true' : 'false'); }
     if (navLink) navLink.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    if (navLabel) navLabel.textContent = 'Snow effect: ' + (enabled ? 'on' : 'off');
+    if (navLabel) navLabel.textContent = 'Fireworks: ' + (enabled ? 'on' : 'off');
+    if (!fw.canvas) return;
+    const show = enabled && !fireworksReducedMotion();
+    fw.canvas.classList.toggle('show', show);
+    if (show) startFireworks(); else stopFireworks();
   }
 
-  function toggleSnowEffect() {
-    const currentlyEnabled = localStorage.getItem('fa_snow_enabled') === 'true';
-    localStorage.setItem('fa_snow_enabled', currentlyEnabled ? 'false' : 'true');
-    applySnowPreference();
+  function toggleFireworks() {
+    try { localStorage.setItem(FIREWORKS_KEY, fireworksEnabled() ? 'false' : 'true'); } catch (e) {}
+    applyFireworksPreference();
   }
 
-  renderHolidayLights();
-  renderMiniGarland();
-  renderSnowfall();
-  applySnowPreference();
+  (function initFireworks() {
+    fw.canvas = document.getElementById('fireworksLayer');
+    if (!fw.canvas || !fw.canvas.getContext) return;
+    fw.ctx = fw.canvas.getContext('2d');
+    resizeFireworks();
+    window.addEventListener('resize', resizeFireworks);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopFireworks(); else applyFireworksPreference();
+    });
+    applyFireworksPreference();
+  })();
 </script>
 </body>
 </html>
